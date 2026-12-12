@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 수집기 임시 산출물
+data/_*.json
+data/_*.png
+!data/quadrant_preview.png
+!data/web_preview.png
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
