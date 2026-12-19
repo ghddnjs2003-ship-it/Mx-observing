@@ -1100,12 +1100,24 @@
   }
 
   /* ── 시작 ───────────────────────── */
+  function initialTab() {
+    let t = null;
+    try { t = new URLSearchParams(location.search).get('tab'); } catch (_) { /* 무시 */ }
+    if (!t) t = (location.hash || '').replace('#', '');
+    return (t === 'social' || t === 'price' || t === 'oi') ? t : 'oi';
+  }
+
   function init() {
     let theme = 'dark';
     try { theme = localStorage.getItem(LS_THEME) || 'dark'; } catch (_) { /* 무시 */ }
     applyTheme(theme === 'light' ? 'light' : 'dark');
     bind();
     loadData();
+    const t = initialTab();
+    if (t !== 'oi') {
+      const btn = document.querySelector(`.tab[data-tab="${t}"]`);
+      if (btn) btn.click();
+    }
     setInterval(updateScanTimes, 60000); // '방금 · N분 전' 표시 주기 갱신
   }
 
