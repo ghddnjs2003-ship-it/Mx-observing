@@ -150,19 +150,13 @@
   /* ── 워터마크 ───────────────────────── */
   function renderWatermark() {
     const host = $('#wm');
-    const label = 'MX 옵저빙   ' + (state.scanStamp || '');
-    const h = Math.max(window.innerHeight || 800, 800);
-    const w = Math.max(window.innerWidth || 1200, 1200);
-    const step = 104;
-    const n = Math.ceil((h + 900) / step) + 2;
-    let html = '';
-    for (let i = 0; i < n; i++) {
-      for (let c = 0; c < 4; c++) {
-        const x = -260 + c * (w / 3.2);
-        html += '<span style="top:' + (i * step - 280) + 'px;left:' + Math.round(x) + 'px;transform:rotate(-20deg)">' + escHtml(label) + '</span>';
-      }
-    }
-    host.innerHTML = html;
+    if (!host) return;
+    const label = 'MX 옵저빙 · ' + (state.scanStamp || '');
+    const fill = document.documentElement.getAttribute('data-theme') === 'light' ? '#101828' : '#e8edf6';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="110">' +
+      '<text x="8" y="62" fill="' + fill + '" font-size="13" font-weight="600" font-family="Pretendard,Apple SD Gothic Neo,Malgun Gothic,sans-serif" transform="rotate(-20 180 62)">' + escHtml(label) + '</text></svg>';
+    host.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    host.innerHTML = '';
   }
 
   /* ── 데이터 로드 ───────────────────────── */
@@ -900,6 +894,7 @@
     $('#theme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       applyTheme(cur);
+      renderWatermark();
       if (state.fmode === 'C') renderMap(lastStatic);
     });
 
