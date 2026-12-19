@@ -8,6 +8,7 @@ data/_*.json
 data/_*.png
 !data/quadrant_preview.png
 !data/web_preview.png
+!data/web_map_preview.png
 
 # OS / 편집기
 .DS_Store
