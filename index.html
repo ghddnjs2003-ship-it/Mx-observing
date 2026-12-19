@@ -19,9 +19,9 @@
     </div>
   </div>
   <div class="topbar-actions">
-    <div class="scan-info">
-      <span class="scan-label">스캔</span>
-      <b id="scanTime">불러오는 중…</b>
+    <div class="scan-info" aria-label="최신 데이터 갱신 시각">
+      <span class="scan-row"><span class="scan-label">시세·OI</span><b id="scanTimeMarket">불러오는 중…</b></span>
+      <span class="scan-row"><span class="scan-label">소셜</span><b id="scanTimeSocial">불러오는 중…</b></span>
     </div>
     <button type="button" id="refreshBtn" class="btn btn-icon" title="저장된 데이터 다시 불러오기" aria-label="저장된 데이터 다시 불러오기">↻</button>
     <button type="button" id="themeBtn" class="btn btn-icon" title="라이트/다크 전환" aria-label="라이트/다크 전환">🌙</button>
@@ -36,7 +36,7 @@
     가격 변화 <span class="tab-sub">가격 24h</span>
   </button>
   <button type="button" class="tab" role="tab" aria-selected="false" data-tab="social">
-    소셜 언급 급증 <span class="badge-soon">3단계 준비 중</span>
+    소셜 언급 급증 <span class="tab-sub">뉴스·커뮤니티 24h</span> <span class="tab-count" id="socialTabCount" hidden>—</span>
   </button>
 </nav>
 
@@ -235,16 +235,75 @@
   </section>
 
   <section id="panel-social" class="panel" role="tabpanel" aria-label="소셜 언급 급증" hidden>
-    <div class="notice-card social-card">
-      <span class="badge-soon big">3단계 준비 중</span>
-      <h2>소셜 언급 급증</h2>
-      <p>코인판·해외 커뮤니티 글을 모아 <b>전날 대비 언급 급증 순위</b>를 매기고, 언급이 몰린 코인의 글 제목을 AI가 2줄로 요약해 주는 화면이에요.</p>
-      <ul class="social-plan">
-        <li>코인판 게시판 + 레딧 글 제목·시각 수집 (15~30분 주기)</li>
-        <li>한글·영문 코인명 매핑표로 언급량 집계</li>
-        <li>언급 상위 코인 AI 이슈 요약 (✨)</li>
-      </ul>
-      <p class="hint">지금은 1~2단계인 <b>시세·OI 스크리너</b>만 열려 있어요.</p>
+    <div class="summary-strip" id="socialSummary">
+      <div class="sum-item"><span class="sum-label">언급 매칭 종목</span><b id="socialCoins">—</b></div>
+      <div class="sum-item"><span class="sum-label">24h 언급 글</span><b id="socialMentions">—</b></div>
+      <div class="sum-item"><span class="sum-label">수집 원문</span><b id="socialItems">—</b></div>
+      <div class="sum-item"><span class="sum-label">소스 성공 / 차단</span><b id="socialSources">—</b></div>
+      <div class="sum-item"><span class="sum-label">소셜 수집 시각</span><b id="socialTime">—</b></div>
+      <div class="sum-item sum-note"><span id="socialMethod">뉴스·소셜 글의 코인 이름·티커 매칭 · 급증 배수 = 최근 6시간 속도 ÷ 직전 시간 속도</span></div>
+    </div>
+
+    <div class="source-bar" id="sourceBar" aria-label="수집 소스 상태"></div>
+
+    <div class="trending-card" id="trendingCard" hidden>
+      <div class="trending-head">
+        <b>CoinGecko 검색 트렌딩</b>
+        <span class="hint">누르면 해당 코인만 보기 · 1시간마다 갱신</span>
+      </div>
+      <div class="trending-list" id="trendingList"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-ico" aria-hidden="true">⌕</span>
+        <input type="search" id="socialSearch" placeholder="코인 검색 (예: BTC, PEPE)" autocomplete="off" spellcheck="false" aria-label="소셜 코인 검색">
+        <button type="button" id="socialSearchClear" class="search-clear" aria-label="검색 지우기" hidden>✕</button>
+      </div>
+      <div class="chip-group" role="group" aria-label="소셜 구분 필터">
+        <span class="chip-label">구분</span>
+        <button type="button" class="chip is-active" data-soc="all">전체</button>
+        <button type="button" class="chip" data-soc="news">뉴스</button>
+        <button type="button" class="chip" data-soc="social">소셜</button>
+        <button type="button" class="chip" data-soc="trending">트렌딩</button>
+      </div>
+      <button type="button" id="socialFavFilter" class="chip chip-fav" aria-pressed="false">★ 즐겨찾기만</button>
+    </div>
+
+    <div class="result-bar">
+      <span id="socialResultCount">—</span>
+      <button type="button" id="socialResetBtn" class="text-btn" hidden>필터 초기화</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="grid social-grid" id="socialTable">
+        <thead>
+          <tr>
+            <th class="c-rank" data-sort="rank" scope="col">#</th>
+            <th class="c-fav" scope="col"><span class="sr-only">즐겨찾기</span></th>
+            <th class="c-sym" data-sort="symbol" scope="col">코인</th>
+            <th class="c-num" data-sort="mentions_24h" scope="col">언급 24h</th>
+            <th class="c-num" data-sort="mentions_6h" scope="col">최근 6h</th>
+            <th class="c-num" data-sort="surge" scope="col">급증</th>
+            <th class="c-num" data-sort="score" scope="col">점수</th>
+            <th class="c-num c-pc" data-sort="pc" scope="col">가격 24h</th>
+            <th class="c-num c-o24" data-sort="o24" scope="col">OI 24h</th>
+            <th class="c-title" scope="col">최근 제목</th>
+            <th class="c-act" scope="col"><span class="sr-only">동작</span></th>
+          </tr>
+        </thead>
+        <tbody id="socialBody"></tbody>
+      </table>
+      <div id="socialEmpty" class="empty" hidden>
+        <p class="empty-title">조건에 맞는 코인이 없어요</p>
+        <p class="hint">검색어나 필터를 조금 풀어 보세요.</p>
+        <button type="button" class="btn" id="socialEmptyReset">필터 초기화</button>
+      </div>
+      <div id="socialError" class="empty" hidden>
+        <p class="empty-title">소셜 데이터를 불러오지 못했어요</p>
+        <p class="hint" id="socialErrorMsg">data/social.json 경로를 확인해 주세요.</p>
+        <button type="button" class="btn" id="socialRetryBtn">다시 시도</button>
+      </div>
     </div>
   </section>
 </main>
