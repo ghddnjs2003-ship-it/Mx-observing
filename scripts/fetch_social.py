@@ -199,7 +199,6 @@ CURATED_ALIASES = {
     "SATS": ["SATS"],
     "RATS": ["Rats"],
     "NOT": ["Notcoin"],
-    "DOGS": ["Dogs"],
     "CATI": ["Catizen"],
     "HMSTR": ["Hamster Kombat"],
     "TURBO": ["Turbo"],
@@ -211,7 +210,6 @@ CURATED_ALIASES = {
     "THE": ["Thena"],
     "COW": ["CoW Protocol"],
     "SAFE": ["Safe coin"],
-    "SIGN": ["Sign"],
     "INIT": ["Initia"],
     "LAYER": ["Solayer"],
     "KAITO": ["Kaito"],
@@ -324,6 +322,17 @@ GENERIC_NAME_WORDS = {
     "signals", "update", "updates", "launch", "launches", "partner", "partners", "partnership",
     "foundation", "protocol", "platform", "project", "projects", "community", "ecosystem", "airdrop",
     "stake", "staking", "etfs", "futures", "options", "spot", "perpetual",
+    "dogs", "sign", "surge", "rally", "pump", "dump", "whale", "whales", "chart",
+}
+
+# .X 접미사 없이 $티커 캐시태그를 인정할 메이저 티커 (주식·ETF 티커와 겹쳐 오탐 위험이 큰 것 제외)
+CASH_MAJORS = {
+    "BTC", "ETH", "SOL", "XRP", "DOGE", "ADA", "BNB", "TRX", "LINK", "AVAX", "LTC", "BCH",
+    "DOT", "UNI", "AAVE", "SUI", "APT", "ARB", "OP", "ZEC", "XMR", "ETC", "XLM", "ALGO",
+    "FIL", "VET", "ATOM", "ICP", "INJ", "TIA", "SEI", "PEPE", "SHIB", "BONK", "WIF", "FLOKI",
+    "HYPE", "ENA", "ONDO", "WLD", "TAO", "RENDER", "FET", "JUP", "EIGEN", "PENDLE", "PYTH",
+    "STRK", "ZK", "TON", "TRUMP", "NEAR", "GALA", "CHZ", "MANA", "SAND", "AXS", "CRV", "MKR",
+    "SNX", "GRT", "LDO", "KSM", "EGLD", "RUNE", "SUSHI", "DYDX", "APE", "1INCH",
 }
 
 CASHTAG_RE = re.compile(r"\$([A-Za-z][A-Za-z0-9]{0,14})(\.X)?(?![A-Za-z0-9])")
@@ -413,6 +422,9 @@ class Matcher:
             if t in self.ticker_map and t not in TICKER_STOPWORDS:
                 safe.add(t)
         self.safe_tickers = safe
+        # .X 없는 캐시태그에 허용할 집합: 유동성 상위(상단 대상) + 메이저 목록
+        self.cashtag_safe = {t.upper() for t in top_tickers if len(t) >= 3 and t.upper() not in TICKER_STOPWORDS}
+        self.cashtag_safe |= set(CASH_MAJORS)
 
         # 별칭(코인 이름) — 한글/영문, 여러 단어 이름 우선
         self.alias_to_symbol: dict[str, str] = {}
@@ -499,7 +511,7 @@ class Matcher:
         for m in CASHTAG_RE.finditer(work):
             key = m.group(1).upper()
             has_x = bool(m.group(2))
-            if not has_x and key not in self.safe_tickers:
+            if not has_x and key not in self.cashtag_safe:
                 continue
             sym = self.ticker_map.get(key) or self.ticker_map.get(strip_unit_prefix(key))
             if sym:
