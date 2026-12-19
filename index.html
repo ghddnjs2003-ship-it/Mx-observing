@@ -2,319 +2,138 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
-<title>MX 옵저빙 · 코인 스크리너</title>
-<meta name="description" content="바이낸스 USDT-M 무기한 전 종목의 가격·미결제약정(OI) 24시간 변화를 한 화면에서 교차 필터링하는 스크리너.">
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Cpath d='M14 46V18h8l10 16 10-16h8v28h-8V31l-10 15-10-15v15z' fill='%234c8dff'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MX 옵저빙</title>
+<meta name="description" content="바이낸스 USDT 무기한 전 종목의 OI · 가격 24시간 변화와 소셜 언급을 보여주는 MX 옵저빙">
+<meta name="theme-color" content="#0a0f19">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="logo" aria-hidden="true">MX</span>
-    <div class="brand-text">
-      <h1>MX 옵저빙</h1>
-      <p class="tagline">바이낸스 USDT-M 무기한 · <span id="symbolTotal">—</span>종목</p>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#">
+      <img class="logo" src="favicon.svg" alt="MX 옵저빙">
+      <span><b>MX 옵저빙</b><small>바이낸스 USDT 무기한</small></span>
+    </a>
+    <div class="top-r">
+      <div class="status" id="status"><span id="status-t">불러오는 중…</span></div>
+      <button class="icon-btn" id="theme" type="button" title="라이트/다크 전환" aria-label="테마 전환">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </button>
     </div>
-  </div>
-  <div class="topbar-actions">
-    <div class="scan-info" aria-label="최신 데이터 갱신 시각">
-      <span class="scan-row"><span class="scan-label">시세·OI</span><b id="scanTimeMarket">불러오는 중…</b></span>
-      <span class="scan-row"><span class="scan-label">소셜</span><b id="scanTimeSocial">불러오는 중…</b></span>
-    </div>
-    <button type="button" id="refreshBtn" class="btn btn-icon" title="저장된 데이터 다시 불러오기" aria-label="저장된 데이터 다시 불러오기">↻</button>
-    <button type="button" id="themeBtn" class="btn btn-icon" title="라이트/다크 전환" aria-label="라이트/다크 전환">🌙</button>
   </div>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="화면 탭">
-  <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="oi">
-    OI 변화 <span class="tab-sub">미결제약정 24h</span>
-  </button>
-  <button type="button" class="tab" role="tab" aria-selected="false" data-tab="price">
-    가격 변화 <span class="tab-sub">가격 24h</span>
-  </button>
-  <button type="button" class="tab" role="tab" aria-selected="false" data-tab="social">
-    소셜 언급 급증 <span class="tab-sub">뉴스·커뮤니티 24h</span> <span class="tab-count" id="socialTabCount" hidden>—</span>
-  </button>
-</nav>
-
 <main class="wrap">
-  <section id="panel-oi" class="panel" role="tabpanel" aria-label="OI 변화">
-    <div class="summary-strip" id="summaryStrip">
-      <div class="sum-item"><span class="sum-label">OI 총액</span><b id="sumOI">—</b></div>
-      <div class="sum-item"><span class="sum-label">24h 거래대금</span><b id="sumVol">—</b></div>
-      <div class="sum-item"><span class="sum-label">OI 늘어난 종목</span><b id="sumOIup" class="up">—</b></div>
-      <div class="sum-item"><span class="sum-label">OI 줄어든 종목</span><b id="sumOIdown" class="down">—</b></div>
-      <div class="sum-item sum-note"><span id="scanNote">데이터를 불러오는 중이에요…</span></div>
+  <section class="pagehead">
+    <div>
+      <h1>최근 24시간 크게 움직인 코인</h1>
+      <p class="lede">바이낸스 USDT 무기한 <span class="sym-count" id="sym-count">—</span>종목을 오르내림 상관없이 많이 움직인 순서로 보여줘요.</p>
     </div>
-
-    <div class="toolbar">
-      <div class="search-box">
-        <span class="search-ico" aria-hidden="true">⌕</span>
-        <input type="search" id="searchInput" placeholder="코인 검색 (예: BTC, ETH, PEPE)" autocomplete="off" spellcheck="false" aria-label="코인 검색">
-        <button type="button" id="searchClear" class="search-clear" aria-label="검색 지우기" hidden>✕</button>
-      </div>
-      <div class="chip-group" role="group" aria-label="OI 규모 필터">
-        <span class="chip-label">OI 규모</span>
-        <button type="button" class="chip is-active" data-oimin="0">전체</button>
-        <button type="button" class="chip" data-oimin="1000000">$1M+</button>
-        <button type="button" class="chip" data-oimin="5000000">$5M+</button>
-        <button type="button" class="chip" data-oimin="20000000">$20M+</button>
-      </div>
-      <button type="button" id="favFilter" class="chip chip-fav" aria-pressed="false">★ 즐겨찾기만</button>
-    </div>
-
-    <div class="view-switch" role="tablist" aria-label="교차 필터 방식">
-      <button type="button" class="vtab is-active" role="tab" aria-selected="true" data-view="quad">4칸 요약</button>
-      <button type="button" class="vtab" role="tab" aria-selected="false" data-view="cond">조건 조합</button>
-      <button type="button" class="vtab" role="tab" aria-selected="false" data-view="map">지도</button>
-    </div>
-
-    <div id="view-quad" class="view">
-      <div class="quad-grid" id="quadGrid">
-        <button type="button" class="quad-card q-long_buildup" data-quad="long_buildup">
-          <span class="quad-head"><i class="dot"></i>롱 쌓임<span class="quad-sub">가격 ↑ · OI ↑</span></span>
-          <span class="quad-count">—</span>
-          <span class="quad-share"></span>
-        </button>
-        <button type="button" class="quad-card q-short_buildup" data-quad="short_buildup">
-          <span class="quad-head"><i class="dot"></i>숏 쌓임<span class="quad-sub">가격 ↓ · OI ↑</span></span>
-          <span class="quad-count">—</span>
-          <span class="quad-share"></span>
-        </button>
-        <button type="button" class="quad-card q-long_liquidation" data-quad="long_liquidation">
-          <span class="quad-head"><i class="dot"></i>롱 청산<span class="quad-sub">가격 ↓ · OI ↓</span></span>
-          <span class="quad-count">—</span>
-          <span class="quad-share"></span>
-        </button>
-        <button type="button" class="quad-card q-short_covering" data-quad="short_covering">
-          <span class="quad-head"><i class="dot"></i>숏 청산<span class="quad-sub">가격 ↑ · OI ↓</span></span>
-          <span class="quad-count">—</span>
-          <span class="quad-share"></span>
-        </button>
-      </div>
-      <div class="quad-foot">
-        <label class="select-label">움직임 크기
-          <select id="moveSelect">
-            <option value="0">전체</option>
-            <option value="1">1% 이상</option>
-            <option value="3">3% 이상</option>
-            <option value="5">5% 이상</option>
-            <option value="10">10% 이상</option>
-          </select>
-        </label>
-        <span class="hint">가격·OI 변화 중 큰 쪽 기준 · 칸을 다시 누르면 해제</span>
-      </div>
-    </div>
-
-    <div id="view-cond" class="view" hidden>
-      <div class="cond-grid">
-        <div class="cond-block">
-          <span class="cond-title">가격 방향</span>
-          <div class="seg" role="group" aria-label="가격 방향">
-            <button type="button" class="seg-btn is-active" data-condp="any">상관없음</button>
-            <button type="button" class="seg-btn" data-condp="up">오름</button>
-            <button type="button" class="seg-btn" data-condp="flat">횡보</button>
-            <button type="button" class="seg-btn" data-condp="down">내림</button>
-          </div>
-        </div>
-        <div class="cond-block">
-          <span class="cond-title">OI 방향</span>
-          <div class="seg" role="group" aria-label="OI 방향">
-            <button type="button" class="seg-btn is-active" data-condo="any">상관없음</button>
-            <button type="button" class="seg-btn" data-condo="up">늘어남</button>
-            <button type="button" class="seg-btn" data-condo="flat">횡보</button>
-            <button type="button" class="seg-btn" data-condo="down">줄어듦</button>
-          </div>
-        </div>
-        <div class="cond-block">
-          <span class="cond-title">기준 퍼센트</span>
-          <div class="seg" role="group" aria-label="기준 퍼센트">
-            <button type="button" class="seg-btn" data-pct="0.5">±0.5%</button>
-            <button type="button" class="seg-btn is-active" data-pct="1">±1%</button>
-            <button type="button" class="seg-btn" data-pct="2">±2%</button>
-            <button type="button" class="seg-btn" data-pct="3">±3%</button>
-            <button type="button" class="seg-btn" data-pct="5">±5%</button>
-          </div>
-        </div>
-      </div>
-      <p class="hint cond-hint">선택한 방향은 기준 퍼센트를 넘는 변화만 인정하고, 횡보는 기준 퍼센트보다 작은 변화예요.</p>
-    </div>
-
-    <div id="view-map" class="view" hidden>
-      <div class="map-head">
-        <div class="map-legend">
-          <span class="lg q-long_buildup"><i class="dot"></i>롱 쌓임</span>
-          <span class="lg q-short_buildup"><i class="dot"></i>숏 쌓임</span>
-          <span class="lg q-long_liquidation"><i class="dot"></i>롱 청산</span>
-          <span class="lg q-short_covering"><i class="dot"></i>숏 청산</span>
-        </div>
-        <span class="hint">점 크기 = OI 규모 · 점을 누르면 상세, 사분면을 누르면 그 칸만</span>
-      </div>
-      <div class="map-box" id="mapBox">
-        <svg id="mapSvg" viewBox="0 0 860 540" role="img" aria-label="가격 24시간 변화 대비 OI 24시간 변화 산점도"></svg>
-        <div class="map-tip" id="mapTip" hidden></div>
-      </div>
-      <div class="map-detail" id="mapDetail" hidden></div>
-    </div>
-
-    <div class="result-bar">
-      <span id="resultCount">—</span>
-      <button type="button" id="resetBtn" class="text-btn" hidden>필터 초기화</button>
-    </div>
-
-    <div class="table-wrap">
-      <table class="grid" id="gridTable">
-        <thead>
-          <tr>
-            <th class="c-rank" data-sort="rank" scope="col">#</th>
-            <th class="c-fav" scope="col"><span class="sr-only">즐겨찾기</span></th>
-            <th class="c-sym" data-sort="symbol" scope="col">코인</th>
-            <th class="c-num" data-sort="price" scope="col">가격</th>
-            <th class="c-num" data-sort="pc" scope="col">가격 24h</th>
-            <th class="c-num" data-sort="o24" scope="col">OI 24h</th>
-            <th class="c-num" data-sort="oi_usd" scope="col">OI 규모</th>
-            <th class="c-num c-vol" data-sort="vol_usd" scope="col">거래대금 24h</th>
-            <th class="c-act" scope="col"><span class="sr-only">동작</span></th>
-          </tr>
-        </thead>
-        <tbody id="gridBody"></tbody>
-      </table>
-      <div id="emptyState" class="empty" hidden>
-        <p class="empty-title">조건에 맞는 종목이 없어요</p>
-        <p class="hint">검색어나 필터를 조금 풀어 보세요.</p>
-        <button type="button" class="btn" id="emptyReset">필터 초기화</button>
-      </div>
-      <div id="loadError" class="empty" hidden>
-        <p class="empty-title">데이터를 불러오지 못했어요</p>
-        <p class="hint" id="loadErrorMsg">data/market.json 경로를 확인해 주세요.</p>
-        <button type="button" class="btn" id="retryBtn">다시 시도</button>
-      </div>
+    <div class="mode">
+      <p class="mode-note" id="k-note"><b>—</b> 스캔 기준</p>
     </div>
   </section>
 
-  <section id="panel-price" class="panel" role="tabpanel" aria-label="가격 변화" hidden>
-    <div class="notice-card">
-      <h2>가격 변화 순위</h2>
-      <p>같은 표를 <b>가격 24h 변화율</b> 기준으로 정렬했어요. 4칸 요약·조건 조합·지도는 위 <b>OI 변화</b> 탭에서 가격과 OI를 함께 놓고 볼 수 있어요.</p>
-    </div>
-    <div class="price-toolbar">
-      <div class="chip-group" role="group" aria-label="가격 변화 필터">
-        <span class="chip-label">가격 24h</span>
-        <button type="button" class="chip is-active" data-pchange="0">전체</button>
-        <button type="button" class="chip" data-pchange="3">±3% 이상</button>
-        <button type="button" class="chip" data-pchange="5">±5% 이상</button>
-        <button type="button" class="chip" data-pchange="10">±10% 이상</button>
-      </div>
-      <div class="result-bar-inline"><span id="resultCountPrice">—</span></div>
-    </div>
-    <div class="table-wrap">
-      <table class="grid" id="gridTablePrice">
-        <thead>
-          <tr>
-            <th class="c-rank" data-sort="rank" scope="col">#</th>
-            <th class="c-fav" scope="col"><span class="sr-only">즐겨찾기</span></th>
-            <th class="c-sym" data-sort="symbol" scope="col">코인</th>
-            <th class="c-num" data-sort="price" scope="col">가격</th>
-            <th class="c-num" data-sort="pc" scope="col">가격 24h</th>
-            <th class="c-num" data-sort="o24" scope="col">OI 24h</th>
-            <th class="c-num" data-sort="oi_usd" scope="col">OI 규모</th>
-            <th class="c-num c-vol" data-sort="vol_usd" scope="col">거래대금 24h</th>
-            <th class="c-act" scope="col"><span class="sr-only">동작</span></th>
-          </tr>
-        </thead>
-        <tbody id="gridBodyPrice"></tbody>
-      </table>
-      <div id="emptyStatePrice" class="empty" hidden>
-        <p class="empty-title">가격 변화 조건에 맞는 종목이 없어요</p>
-        <p class="hint">필터를 조금 풀어 보세요.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="panel-social" class="panel" role="tabpanel" aria-label="소셜 언급 급증" hidden>
-    <div class="summary-strip" id="socialSummary">
-      <div class="sum-item"><span class="sum-label">언급 있는 종목</span><b id="socialCoins">—</b></div>
-      <div class="sum-item"><span class="sum-label">24h 언급 글</span><b id="socialMentions">—</b></div>
-      <div class="sum-item"><span class="sum-label">수집 원문</span><b id="socialItems">—</b></div>
-      <div class="sum-item"><span class="sum-label">소스 성공 / 차단</span><b id="socialSources">—</b></div>
-      <div class="sum-item"><span class="sum-label">소셜 수집 시각</span><b id="socialTime">—</b></div>
-      <div class="sum-item sum-note"><span id="socialMethod">뉴스·소셜 글의 코인 이름·티커 매칭 · 급증 배수 = 최근 6시간 속도 ÷ 직전 시간 속도</span></div>
+  <section class="board" aria-label="MX 옵저빙 스크리너">
+    <div class="tabs k-tabs" id="k-tabs" role="tablist" aria-label="안타 종류">
+      <button type="button" class="tab k" data-k="o24" role="tab" aria-selected="true">
+        <span class="tab-name">OI 변화</span>
+        <span class="tab-count" id="k-top-o24"><b class="zero">—</b></span>
+      </button>
+      <button type="button" class="tab k" data-k="pc" role="tab" aria-selected="false">
+        <span class="tab-name">가격 변화</span>
+        <span class="tab-count" id="k-top-pc"><b class="zero">—</b></span>
+      </button>
+      <button type="button" class="tab k" data-k="social" role="tab" aria-selected="false">
+        <span class="tab-name">소셜 언급 급증</span>
+        <span class="tab-count" id="k-top-social"><b class="zero">—</b></span>
+      </button>
     </div>
 
-    <div class="source-bar" id="sourceBar" aria-label="수집 소스 상태"></div>
-
-    <div class="trending-card" id="trendingCard" hidden>
-      <div class="trending-head">
-        <b>CoinGecko 검색 트렌딩</b>
-        <span class="hint">누르면 해당 코인만 보기 · 1시간마다 갱신</span>
+    <div class="toolbar" id="k-toolbar">
+      <label class="search">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="kq" type="search" placeholder="코인 이름으로 순위 찾기 (예: NEAR)" aria-label="순위에서 코인 찾기" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="seg sm" id="k-src" aria-label="소셜 출처" hidden>
+        <button type="button" data-src="all" class="on">전체</button><button type="button" data-src="news">뉴스</button><button type="button" data-src="social">소셜</button>
       </div>
-      <div class="trending-list" id="trendingList"></div>
+      <select class="select oi-min" id="k-oimin" aria-label="OI 규모 필터">
+        <option value="0">OI 규모 전체</option>
+        <option value="1000000">OI $1M 이상</option>
+        <option value="5000000">OI $5M 이상</option>
+        <option value="20000000">OI $20M 이상</option>
+      </select>
+      <select class="select m-sort" id="k-sort" aria-label="정렬" data-k="base"></select>
     </div>
 
-    <div class="toolbar">
-      <div class="search-box">
-        <span class="search-ico" aria-hidden="true">⌕</span>
-        <input type="search" id="socialSearch" placeholder="코인 검색 (예: BTC, PEPE)" autocomplete="off" spellcheck="false" aria-label="소셜 코인 검색">
-        <button type="button" id="socialSearchClear" class="search-clear" aria-label="검색 지우기" hidden>✕</button>
+    <div class="flt" id="k-flt">
+      <div class="flt-head">
+        <h3>가격 × OI</h3>
+        <div class="seg sm" id="k-fmode" aria-label="필터 방식">
+          <button type="button" data-f="A">4칸 요약</button>
+          <button type="button" data-f="B">조건 조합</button>
+          <button type="button" data-f="C" class="on">지도</button>
+        </div>
+        <span class="hint" id="k-fhint">칸을 누르면 그 칸만 · 끌면 그 범위만 · 점을 누르면 그 코인만 보여요</span>
+        <div class="r">
+          <select class="select" id="ka-lv" aria-label="움직임 크기" hidden></select>
+          <button type="button" class="btn ghost" id="kf-reset" hidden>필터 지우기</button>
+        </div>
       </div>
-      <div class="chip-group" role="group" aria-label="소셜 구분 필터">
-        <span class="chip-label">구분</span>
-        <button type="button" class="chip is-active" data-soc="all">전체</button>
-        <button type="button" class="chip" data-soc="news">뉴스</button>
-        <button type="button" class="chip" data-soc="social">소셜</button>
-        <button type="button" class="chip" data-soc="trending">트렌딩</button>
+
+      <div class="qa-grid" id="kf-A" hidden></div>
+
+      <div class="cb" id="kf-B" hidden>
+        <div class="cb-row">
+          <span class="lbl">가격 24h</span>
+          <div class="seg sm" id="kb-pd" aria-label="가격 상태">
+            <button type="button" data-d="any" class="on">상관없음</button><button type="button" data-d="up">오름</button><button type="button" data-d="flat">횡보</button><button type="button" data-d="dn">내림</button>
+          </div>
+          <select class="select" id="kb-pa" aria-label="가격 기준" hidden></select>
+        </div>
+        <div class="cb-row">
+          <span class="lbl">OI 24h</span>
+          <div class="seg sm" id="kb-od" aria-label="OI 상태">
+            <button type="button" data-d="any" class="on">상관없음</button><button type="button" data-d="up">늘어남</button><button type="button" data-d="flat">횡보</button><button type="button" data-d="dn">줄어듦</button>
+          </div>
+          <select class="select" id="kb-oa" aria-label="OI 기준" hidden></select>
+        </div>
+        <div class="cb-sum" id="kb-sum"></div>
       </div>
-      <button type="button" id="socialFavFilter" class="chip chip-fav" aria-pressed="false">★ 즐겨찾기만</button>
+
+      <div id="kf-C">
+        <div class="sc-wrap" id="sc-wrap">
+          <svg id="sc" role="img" aria-label="가로 가격 24시간 변화, 세로 OI 24시간 변화로 코인을 찍은 지도" viewBox="0 0 1134 320" height="320"></svg>
+          <div class="sc-tip" id="sc-tip" hidden></div>
+        </div>
+        <p class="sc-foot" id="sc-foot">가로 = 가격 24h 변화 · 세로 = OI 24h 변화 · 0 가까이는 넓게, 멀리는 좁게 그렸어요</p>
+      </div>
     </div>
 
-    <div class="result-bar">
-      <span id="socialResultCount">—</span>
-      <button type="button" id="socialResetBtn" class="text-btn" hidden>필터 초기화</button>
-    </div>
+    <div class="list-head" id="k-head"></div>
 
-    <div class="table-wrap">
-      <table class="grid social-grid" id="socialTable">
-        <thead>
-          <tr>
-            <th class="c-rank" data-sort="rank" scope="col">#</th>
-            <th class="c-fav" scope="col"><span class="sr-only">즐겨찾기</span></th>
-            <th class="c-sym" data-sort="symbol" scope="col">코인</th>
-            <th class="c-num" data-sort="mentions_24h" scope="col">언급 24h</th>
-            <th class="c-num" data-sort="mentions_6h" scope="col">최근 6h</th>
-            <th class="c-num" data-sort="surge" scope="col">급증</th>
-            <th class="c-num" data-sort="score" scope="col">점수</th>
-            <th class="c-num c-pc" data-sort="pc" scope="col">가격 24h</th>
-            <th class="c-num c-o24" data-sort="o24" scope="col">OI 24h</th>
-            <th class="c-title" scope="col">최근 제목</th>
-            <th class="c-act" scope="col"><span class="sr-only">동작</span></th>
-          </tr>
-        </thead>
-        <tbody id="socialBody"></tbody>
-      </table>
-      <div id="socialEmpty" class="empty" hidden>
-        <p class="empty-title">조건에 맞는 코인이 없어요</p>
-        <p class="hint">검색어나 필터를 조금 풀어 보세요.</p>
-        <button type="button" class="btn" id="socialEmptyReset">필터 초기화</button>
-      </div>
-      <div id="socialError" class="empty" hidden>
-        <p class="empty-title">소셜 데이터를 불러오지 못했어요</p>
-        <p class="hint" id="socialErrorMsg">data/social.json 경로를 확인해 주세요.</p>
-        <button type="button" class="btn" id="socialRetryBtn">다시 시도</button>
-      </div>
-    </div>
+    <div class="thead k-thead" id="k-thead"></div>
+    <div class="thead k-thead" id="k-thead-s" hidden></div>
+
+    <div id="rows"></div>
+    <div class="empty" id="k-empty" hidden><b>조건에 맞는 코인이 없어요</b><p>검색어나 필터를 조금 풀어 보세요.</p></div>
+    <div class="more" id="k-more"><button type="button" class="btn" data-act="kmore">100개 더 보기</button></div>
   </section>
 </main>
 
-<footer class="foot">
-  <span>MX 옵저빙 · 바이낸스 USDT-M 무기한 선물 공개 데이터</span>
-  <span id="footStats">—</span>
+<footer class="wrap foot">
+  <span>MX 옵저빙 · 데이터 Binance USDT-M</span>
+  <span id="foot-note"></span>
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="wm" aria-hidden="true"></div>
+<div id="ai-tip" hidden role="tooltip"></div>
+<div id="toast"></div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
